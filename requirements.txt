@@ -1,3 +1,7 @@
 FastAPi
 uvicorn
 sqlalchemy
+pwdlib[argon2]
+pydantic[email]
+psycopg[binary]
+python-dotenv
