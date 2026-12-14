@@ -1,18 +1,24 @@
-# Secrets
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment variables
 .env
 .env.*
 
-# Python
-.venv/
-venv/
-__pycache__/
-*.pyc
-.pytest_cache/
-
 # IDE
-.vscode/
 .idea/
+.vscode/
+
+# Python tools
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # OS
 .DS_Store
 Thumbs.db
+
+rolefiles

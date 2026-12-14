@@ -13,3 +13,7 @@ def add_users(user_data: UserCreate, db: Session = Depends(get_db)):
     if user is None: 
         raise HTTPException(status_code=409, detail="Such a user already exists")
     return user
+
+@router.get("/{user_id}", response_model=UserRead)
+def get_user(user_id: id, db: Session = Depends(get_db)):
+    return service.get_user_by_id(db, user_id)
