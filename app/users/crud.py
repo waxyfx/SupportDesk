@@ -16,3 +16,9 @@ def create_user(db: Session , email: str , hashed_password: str):
     db.commit()
     db.refresh(user)
     return user
+
+def get_user_by_id(db: Session, user_id: int):
+    query = select(User).where(User.id == user_id)
+    result_execute = db.execute(query)
+    user = result_execute.scalar_one_or_none()
+    return user

@@ -15,4 +15,4 @@ def register_user(db: Session, user_data: UserCreate):
 
     return crud.create_user(db, user_data.email , hashed_password)
 
-def get_user_by_id(db: Session, user_id: id):
+def get_user_by_id(db: Session, user_id: int):

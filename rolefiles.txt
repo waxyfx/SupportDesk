@@ -78,3 +78,12 @@ crud, service и router здесь ещё не созданы: нужны ли �
 git add .
 git commit -m "Update authentication and Docker configuration"
 git push
+
+У Alembic есть несколько важных команд:
+Команда	Назначение
+alembic init	Создать конфигурацию
+alembic revision	Создать миграцию
+alembic upgrade head	Применить миграции
+alembic downgrade -1	Откатить последнюю миграцию
+alembic history	Посмотреть историю
+alembic current	Узнать текущую версию БД
