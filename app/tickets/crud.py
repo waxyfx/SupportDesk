@@ -56,4 +56,4 @@ def delete_ticket(db: Session, ticket_id: int):
 
     db.delete(ticket)
     db.commit()
-    return ticket
+    return ticket   

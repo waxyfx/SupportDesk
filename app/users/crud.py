@@ -21,4 +21,30 @@ def get_user_by_id(db: Session, user_id: int):
     query = select(User).where(User.id == user_id)
     result_execute = db.execute(query)
     user = result_execute.scalar_one_or_none()
+    return user 
+
+def get_all_users(db: Session):
+    query = select(User).order_by(User.id)
+    result_execute = db.execute(query)
+    users = result_execute.scalar(query)
+    return users
+
+def update_user(db: Session, user_id: int, email: str, role: str):
+    user = db.get(User, user_id)
+    if user is None:
+        return None
+
+    user.email = email
+    user.role = role
+    db.commit()
+    db.refresh(user)
     return user
+
+def delete_user(db: Session, user_id: int):
+    user = db.get(User, user_id)
+    if user is None:
+        return None
+    
+    db.delete(user)
+    db.commit()
+    return user 
