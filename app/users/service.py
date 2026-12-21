@@ -16,7 +16,7 @@ def register_user(db: Session, user_data: UserCreate):
     return crud.create_user(db, user_data.email , hashed_password)
 
 def get_user_by_id(db: Session, user_id: int):
-    user = crud.get_user(db, user_id.id)
+    user = crud.get_user(db, user_id)
     if user is None:
         return None
     return user
@@ -24,8 +24,8 @@ def get_user_by_id(db: Session, user_id: int):
 def get_all_users(db: Session):
     return crud.get_all_users(db)
 
-def get_user(db: Session, get_user: UserRead):
-    user = crud.get_user(db, get_user.email)
+def get_user(db: Session, id: int):
+    user = crud.get_user(db, get_user.id)
     if user is None:
         return None
     return user

@@ -26,7 +26,7 @@ def get_user_by_id(db: Session, user_id: int):
 def get_all_users(db: Session):
     query = select(User).order_by(User.id)
     result_execute = db.execute(query)
-    users = result_execute.scalar(query)
+    users = result_execute.scalar().all()
     return users
 
 def update_user(db: Session, user_id: int, email: str, role: str):
