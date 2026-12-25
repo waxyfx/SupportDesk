@@ -1,19 +1,13 @@
 from sqlalchemy.orm import Session 
-from pwdlib import PasswordHash
-
 from . import crud 
-from app.users.schemas import UserCreate , UserRead
-
-hasher = PasswordHash.recommended()
+from app.users.schemas import UserCreate
 
 def register_user(db: Session, user_data: UserCreate):
-    existing_users = crud.get_user(db, user_data.email)
+    existing_users = crud.get_user_by_email(db, user_data.email.lower())
     if existing_users is not None:
         return None
 
-    hashed_password = hasher.hash(user_data.password)
-
-    return crud.create_user(db, user_data.email , hashed_password)
+    return crud.create_user(db, user_data.email.lower(), user_data.password)
 
 def get_user_by_id(db: Session, user_id: int):
     user = crud.get_user_by_id(db, user_id)
@@ -24,17 +18,33 @@ def get_user_by_id(db: Session, user_id: int):
 def get_all_users(db: Session):
     return crud.get_all_users(db)
 
-def get_user(db: Session, id: int):
-    user = crud.get_user(db, id)
-    if user is None:
-        return None
-    return user
-
 def update_user(db: Session, user_id: int, user_data: dict):
-    return crud.update_user(
-        db, user_id, user_data["email"], user_data["role"]
-    )
+    values = {key: value.value if hasattr(value, "value") else value for key, value in user_data.items() if value is not None}
+    if "email" in values:
+        values["email"] = values["email"].lower()
+        existing = crud.get_user_by_email(db, values["email"])
+        if existing is not None and existing.id != user_id:
+            raise ValueError("Email is already registered")
+    return crud.update_user(db, user_id, values)
 
 
 def delete_user(db: Session, user_id: int):
     return crud.delete_user(db, user_id)
+
+# Original version (disabled)
+# from sqlalchemy.orm import Session 
+# from pwdlib import PasswordHash
+#
+# from . import crud 
+# from app.users.schemas import UserCreate
+#
+# hasher = PasswordHash.recommended()
+#
+# def register_user(db: Session, user_data: UserCreate):
+#     existing_users = crud.get_user(db, user_data.email)
+#     if existing_users is not None:
+#         return None
+#
+#     hashed_password = hasher.hash(user_data.password)
+#
+#     return crud.create_user(db, user_data.email , hashed_password)
