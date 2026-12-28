@@ -1,58 +1,56 @@
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
 
+from app.auth.dependencies import get_current_user
+from app.comments import service
+from app.comments.schemas import CommentCreate, CommentRead, CommentUpdate
 from app.database import get_db
-from app.tickets.crud import get_ticket
-from app.users.crud import get_user_by_id
-from . import service
-from .schemas import CommentCreate, CommentRead, CommentUpdate
+from app.users.models import User
 
 router = APIRouter(tags=["Comments"])
 
 
-def _ticket_exists(db: Session, ticket_id: int):
-    if get_ticket(db, ticket_id) is None:
-        raise HTTPException(status_code=404, detail="Ticket not found")
-
-
-@router.post(
-    "/tickets/{ticket_id}/comments",
-    response_model=CommentRead,
-    status_code=status.HTTP_201_CREATED,
-)
-def create_comment(ticket_id: int, data: CommentCreate, db: Session = Depends(get_db)):
-    _ticket_exists(db, ticket_id)
-    if get_user_by_id(db, data.author_id) is None:
-        raise HTTPException(status_code=422, detail="Author not found")
-    return service.create(db, ticket_id, data.author_id, data.body)
+@router.post("/tickets/{ticket_id}/comments", response_model=CommentRead, status_code=201)
+def create_comment(
+    ticket_id: int,
+    data: CommentCreate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return service.create(db, ticket_id, user, data.body)
 
 
 @router.get("/tickets/{ticket_id}/comments", response_model=list[CommentRead])
-def list_comments(ticket_id: int, db: Session = Depends(get_db)):
-    _ticket_exists(db, ticket_id)
-    return service.list_for_ticket(db, ticket_id)
+def list_comments(
+    ticket_id: int,
+    limit: int = Query(50, ge=1, le=100),
+    offset: int = Query(0, ge=0),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return service.list_for_ticket(db, ticket_id, user, limit, offset)
 
 
 @router.get("/comments/{comment_id}", response_model=CommentRead)
-def get_comment(comment_id: int, db: Session = Depends(get_db)):
-    comment = service.get(db, comment_id)
-    if comment is None:
-        raise HTTPException(status_code=404, detail="Comment not found")
-    return comment
+def get_comment(
+    comment_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    return service.get(db, comment_id, user)
 
 
 @router.patch("/comments/{comment_id}", response_model=CommentRead)
-def update_comment(comment_id: int, data: CommentUpdate, db: Session = Depends(get_db)):
-    comment = service.get(db, comment_id)
-    if comment is None:
-        raise HTTPException(status_code=404, detail="Comment not found")
-    return service.update(db, comment, data.body)
+def update_comment(
+    comment_id: int,
+    data: CommentUpdate,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return service.update(db, comment_id, user, data.body)
 
 
-@router.delete("/comments/{comment_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_comment(comment_id: int, db: Session = Depends(get_db)):
-    comment = service.get(db, comment_id)
-    if comment is None:
-        raise HTTPException(status_code=404, detail="Comment not found")
-    service.delete(db, comment)
-    return Response(status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/comments/{comment_id}", status_code=204)
+def delete_comment(
+    comment_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    service.delete(db, comment_id, user)
+    return Response(status_code=204)

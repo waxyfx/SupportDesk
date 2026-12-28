@@ -1,12 +1,18 @@
 from datetime import datetime
+
 from pydantic import BaseModel, ConfigDict, Field
 
-class CommentCreate(BaseModel):
-    body: str = Field(min_length=1, max_length=5000)
-    author_id: int = Field(gt=0)
+from app.schemas import InputModel
 
-class CommentUpdate(BaseModel):
+
+class CommentCreate(InputModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
     body: str = Field(min_length=1, max_length=5000)
+
+
+class CommentUpdate(CommentCreate):
+    pass
+
 
 class CommentRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)

@@ -34,7 +34,7 @@
   <section>
     <h2>Подключение к API</h2>
     <label>Адрес backend <input id="api-url" type="url" value="http://127.0.0.1:8000" required></label>
-    <p class="muted">Пока backend не написан, запросы будут завершаться ошибкой. Открывать страницу лучше через локальный HTTP-сервер.</p>
+    <p class="muted">Откройте страницу через локальный HTTP-сервер на порту 5500. Авторизация действует до выхода или обновления страницы.</p>
   </section>
 
   <section id="auth-panel">
@@ -82,8 +82,8 @@
   // GET /tickets -> [{id, title, description, status}, ...]
   // POST /tickets: JSON {title, description} -> 2xx
   // GET /tickets/{id} -> {id, title, description, status}
-  // GET /tickets/{id}/comments -> [{id, text, author_id}, ...]
-  // POST /tickets/{id}/comments: JSON {text} -> 2xx
+  // GET /tickets/{id}/comments -> [{id, body, author_id}, ...]
+  // POST /tickets/{id}/comments: JSON {body} -> 2xx
   // Авторизованные запросы: Authorization: Bearer <access_token>
   // Токен хранится только в памяти: после обновления страницы нужно войти снова.
   const $ = id => document.getElementById(id);
@@ -183,7 +183,7 @@
     for (const comment of comments) {
       const p = document.createElement('p');
       p.className = 'comment';
-      p.textContent = 'Пользователь #' + comment.author_id + ': ' + comment.text;
+      p.textContent = 'Пользователь #' + comment.author_id + ': ' + comment.body;
       $('comment-list').append(p);
     }
     $('detail').hidden = false;
@@ -230,13 +230,13 @@
       const text = $('comment-text').value.trim();
       if (!text) throw new Error('Введите текст комментария.');
       const id = selectedTicket;
-      await api('/tickets/' + encodeURIComponent(id) + '/comments', 'POST', { text });
+      await api('/tickets/' + encodeURIComponent(id) + '/comments', 'POST', { body: text });
       $('comment-form').reset();
       await openTicket(id);
     });
   };
   $('refresh').onclick = () => run(async () => { await loadTickets(); notice('Список обновлён.'); });
-  $('logout').onclick = () => { clearSession(); $('api-url').disabled = false; notice('Вы вышли из аккаунта.'); };
+  $('logout').onclick = () => run(async () => { await api('/auth/logout', 'POST'); clearSession(); notice('Вы вышли из аккаунта.'); });
 </script>
 </body>
 </html>

@@ -1,5 +1,6 @@
-from app.database import Base, engine
-from app.tickets.models import Ticket
-from app.users.models import User
+from alembic.config import Config
 
-Base.metadata.create_all(bind=engine)
+from alembic import command
+
+if __name__ == "__main__":
+    command.upgrade(Config("alembic.ini"), "head")
