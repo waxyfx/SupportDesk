@@ -1,0 +1,49 @@
+name: Backend checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: supportdesk
+          POSTGRES_PASSWORD: test-password
+          POSTGRES_DB: supportdesk_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U supportdesk -d supportdesk_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://supportdesk:test-password@localhost:5432/supportdesk_test
+      DATABASE_URL: postgresql+psycopg://supportdesk:test-password@localhost:5432/supportdesk_test
+      JWT_SECRET: ci-only-secret-with-at-least-thirty-two-random-bytes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+      - run: alembic upgrade head
+      - run: alembic check
+      - name: Compose smoke test
+        env:
+          POSTGRES_PORT: '5433'
+          POSTGRES_DB: supportdesk
+          POSTGRES_USER: supportdesk
+          POSTGRES_PASSWORD: compose-test-password
+        run: |
+          docker compose config --quiet
+          docker compose up --build -d --wait
+          curl --fail http://127.0.0.1:8000/health
+      - name: Compose cleanup
+        if: always()
+        env:
+          POSTGRES_PASSWORD: compose-test-password
+        run: docker compose down -v

@@ -16,9 +16,9 @@ def get_comment(db: Session, comment_id: int):
     return db.get(Comment, comment_id)
 
 
-def get_ticket_comments(db: Session, ticket_id: int):
+def get_ticket_comments(db: Session, ticket_id: int, limit: int, offset: int):
     query = select(Comment).where(Comment.ticket_id == ticket_id).order_by(Comment.id)
-    return db.scalars(query).all()
+    return db.scalars(query.limit(limit).offset(offset)).all()
 
 
 def update_comment(db: Session, comment: Comment, body: str):

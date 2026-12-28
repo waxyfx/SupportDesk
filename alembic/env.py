@@ -1,16 +1,11 @@
 from logging.config import fileConfig
 
-from alembic import context
 from sqlalchemy import create_engine, pool
 
+from alembic import context
+from app import models
 from app.config import settings
 from app.database import Base
-
-# Import all models so Base.metadata knows every table.
-from app.users.models import User
-from app.tickets.models import Ticket
-from app.comments.models import Comment
-
 
 config = context.config
 
@@ -34,6 +29,13 @@ def run_migrations_offline() -> None:
 
 
 def run_migrations_online() -> None:
+    connection = config.attributes.get("connection")
+    if connection is not None:
+        context.configure(connection=connection, target_metadata=target_metadata)
+        with context.begin_transaction():
+            context.run_migrations()
+        return
+
     connectable = create_engine(
         settings.database_url,
         poolclass=pool.NullPool,
