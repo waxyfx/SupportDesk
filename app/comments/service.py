@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 from . import crud
 from .models import Comment
 
+
 def create(db: Session, ticket_id: int, author_id: int, body: str):
     return crud.create_comment(db, ticket_id, author_id, body)
 

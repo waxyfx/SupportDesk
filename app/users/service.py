@@ -2,12 +2,18 @@ from sqlalchemy.orm import Session
 from . import crud 
 from app.users.schemas import UserCreate
 
+from pwdlib import PasswordHash
+
+password_hasher = PasswordHash.recommended()
+
 def register_user(db: Session, user_data: UserCreate):
     existing_users = crud.get_user_by_email(db, user_data.email.lower())
+    user_data.password
+    hashed_password = password_hasher.hash(user_data.password)
     if existing_users is not None:
         return None
 
-    return crud.create_user(db, user_data.email.lower(), user_data.password)
+    return crud.create_user(db, user_data.email.lower(), hashed_password)
 
 def get_user_by_id(db: Session, user_id: int):
     user = crud.get_user_by_id(db, user_id)

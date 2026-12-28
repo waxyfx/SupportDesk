@@ -10,8 +10,8 @@ def get_user_by_email(db: Session, email: str):
     user = result_execute.scalar_one_or_none()
     return user
 
-def create_user(db: Session, email: str, password: str):
-    user = User(email=email, password=password)
+def create_user(db: Session, email: str, hashed_password: str):
+    user = User(email=email, password=hashed_password)
     db.add(user)
     db.commit()
     db.refresh(user)
