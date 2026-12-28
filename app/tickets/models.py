@@ -30,6 +30,11 @@ class Ticket(Base):
         default=lambda: datetime.now(timezone.utc),
         onupdate=lambda: datetime.now(timezone.utc),
     )
+    priority: Mapped[str] = mapped_column(
+        String(20), 
+        default="medium",
+        nullable=False
+    )
 
 # Original version (disabled)
 # from sqlalchemy import String
